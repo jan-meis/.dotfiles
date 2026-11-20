@@ -1,0 +1,6 @@
+# keyd grabs the real keyboard and re-emits events from a virtual (uinput)
+# device. libinput only enables disable-while-typing for touchpads paired with
+# an *internal* keyboard, and the keyd virtual keyboard has no ID_INTEGRATION
+# property, so DWT never triggers. Mark it internal so libinput pairs it with
+# the internal touchpad too.
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="keyd virtual keyboard", ENV{ID_INTEGRATION}="internal"
