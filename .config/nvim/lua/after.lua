@@ -86,6 +86,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 vim.g.git_messenger_floating_win_opts = { border = "single" }
 vim.g.git_messenger_popup_content_margins = false
 vim.g.git_messenger_always_into_popup = true
+vim.g.git_messenger_git_command = vim.fn.stdpath("config") .. "/bin/git-messenger-git"
 
 -- Filter quickfix entries by filename using a case-sensitive Vim regex.
 vim.api.nvim_create_user_command("QFilter", function(opts)
@@ -320,6 +321,24 @@ vim.lsp.config.lua_ls = {
     }
 }
 
+-- Prefer a project's virtualenv without requiring shell activation.
+vim.lsp.config("pyright", {
+    before_init = function(_, config)
+        local root = config.root_dir
+        if not root then return end
+
+        for _, name in ipairs({ ".venv", "venv" }) do
+            local python = root .. "/" .. name .. "/bin/python"
+            if vim.fn.executable(python) == 1 then
+                config.settings = config.settings or {}
+                config.settings.python = config.settings.python or {}
+                config.settings.python.pythonPath = python
+                return
+            end
+        end
+    end,
+})
+
 vim.lsp.config.ts_ls = {
     cmd = { "typescript-language-server", "--stdio" },
     filetypes = { "javascript", "typescript", "vue", },
@@ -458,7 +477,14 @@ vim.lsp.config.bashls = {
     cmd = { "bash-language-server", "start" },
     filetypes = { "bash", "sh" },
     root_markers = { ".git" },
-    settings = { bashIde = { globPattern = "*@(.sh|.inc|.bash|.command)" } }
+    settings = {
+        bashIde = {
+            -- Include nested scripts and extensionless shell libraries.
+            globPattern = "**/@(*.sh|*.inc|*.bash|*.command|!(*.*))",
+            -- Support libraries loaded through dynamic source paths.
+            includeAllWorkspaceSymbols = true,
+        },
+    }
 }
 
 vim.lsp.config.yamlls= {
@@ -471,6 +497,7 @@ vim.lsp.config.yamlls= {
   end,
   filetypes = { 'yaml', 'yaml.docker-compose', 'yaml.gitlab', 'yaml.helm-values' },
   root_markers = { '.git' },
+  workspace_required = false, -- Also attach to standalone YAML files.
   ---@type lspconfig.settings.yamlls
   settings = {
     -- https://github.com/redhat-developer/vscode-redhat-telemetry#how-to-disable-telemetry-reporting
@@ -492,6 +519,8 @@ vim.lsp.config.yamlls= {
     },
   },
 }
+
+require("gardener_schema").setup()
 
 vim.lsp.config.helm_ls= {
     cmd = { "helm_ls", "serve" },

@@ -458,7 +458,7 @@ function RunAsyncCommand(command)
 end
 
 -- fugitive (git)
-local function gitForkDiff(excludes)
+local function gitForkPoint()
   local base = vim.trim(vim.fn.system("git merge-base HEAD origin/HEAD"))
   if vim.v.shell_error ~= 0 or base == "" then
     vim.notify(
@@ -466,6 +466,12 @@ local function gitForkDiff(excludes)
       vim.log.levels.ERROR)
     return
   end
+  return base
+end
+
+local function gitForkDiff(excludes)
+  local base = gitForkPoint()
+  if not base then return end
   local cmd = "tab Git diff " .. base .. " -- ."
   for _, pat in ipairs(excludes) do
     cmd = cmd .. " ':(exclude)" .. pat .. "'"
@@ -473,7 +479,55 @@ local function gitForkDiff(excludes)
   vim.cmd(cmd)
 end
 
--- From inside a `:Git diff <base> ...` buffer (e.g. the one <leader>gd opens),
+local function gitForkDiffFile()
+  local base = gitForkPoint()
+  if base then vim.cmd("tab Gvdiffsplit " .. base) end
+end
+
+-- List all files changed since the fork point in a new tab. `O` opens the file
+-- under the cursor in another tab, diffed against its fork-point version.
+-- This is a scratch buffer because fugitive's own `O` can't resolve
+-- --name-status lines without a commit to attribute them to.
+local function gitForkFiles()
+  local base = gitForkPoint()
+  if not base then return end
+  local root = vim.fn.systemlist({ "git", "rev-parse", "--show-toplevel" })[1]
+  local lines = vim.fn.systemlist({ "git", "-C", root, "-c", "core.quotePath=false", "diff", "--name-status", base })
+  if vim.v.shell_error ~= 0 then
+    vim.notify(table.concat(lines, "\n"), vim.log.levels.ERROR)
+    return
+  end
+  if #lines == 0 then
+    vim.notify("No files changed since fork point")
+    return
+  end
+
+  vim.cmd("tabnew")
+  local buf = vim.api.nvim_get_current_buf()
+  vim.bo[buf].buftype = "nofile"
+  vim.bo[buf].bufhidden = "wipe"
+  vim.bo[buf].swapfile = false
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  vim.bo[buf].modifiable = false
+  vim.bo[buf].filetype = "git"
+
+  vim.keymap.set("n", "O", function()
+    local fields = vim.split(vim.api.nvim_get_current_line(), "\t")
+    local status, old, new = fields[1]:sub(1, 1), fields[2], fields[#fields]
+    local old_object = vim.fn.fnameescape(base .. ":" .. old)
+    if status == "D" then
+      vim.cmd("Gtabedit " .. old_object)
+      return
+    end
+    vim.cmd("tabedit " .. vim.fn.fnameescape(root .. "/" .. new))
+    if status ~= "A" then
+      vim.cmd("Gvdiffsplit " .. old_object)
+      vim.cmd("wincmd l")
+    end
+  end, { buffer = buf, silent = true, desc = "Open file diffed against fork point in new tab" })
+end
+
+-- From inside a `:Git diff <base> ...` buffer (e.g. the one <leader>gdd opens),
 -- open the file under the cursor in a NEW TAB as a Gvdiffsplit against the SAME
 -- base the current diff is against, landing the cursor on the line the diff
 -- cursor is on. Unlike fugitive's `O` (which just opens the working-tree file),
@@ -721,6 +775,8 @@ M.copy_nvim_command = copyFilePathAndLineNumberForNvimOpen
 M.visual_selection = visual_selection
 M.changed_since_fork = telescopeChangedSinceFork
 M.fork_diff = gitForkDiff
+M.fork_diff_file = gitForkDiffFile
+M.fork_files = gitForkFiles
 M.diff_open_split = gitDiffOpenSplitInTab
 M.open_github_link = openGithubLink
 M.run_async_command = RunAsyncCommand

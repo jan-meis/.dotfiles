@@ -102,6 +102,19 @@ Spec = {
     { "mbbill/undotree",                         cmd = "UndotreeToggle" },
     -- git
     { "tpope/vim-fugitive",                      cmd = { "G", "Git", "Gvdiffsplit", "Gtabedit", "GBrowse" } },
+    {
+        "dlyongemallo/diffview-plus.nvim",
+        cmd = { "DiffviewOpen", "DiffviewFileHistory" },
+        opts = {
+            view = {
+                default = { layout = "diff1_inline" },
+                file_history = { layout = "diff1_inline" },
+                inline = { fold_unchanged = true },
+                cycle_layouts = { default = { "diff1_inline", "diff2_horizontal" } },
+            },
+            file_panel = { win_config = { position = "left", width = "auto" } },
+        },
+    },
     { "tpope/vim-rhubarb",                       event = { "VeryLazy" } },
     -- LSP auto setup. mason-lspconfig's setup() enables installed servers via
     -- vim.lsp.enable() (automatic_enable = true by default), so it must run for
@@ -134,7 +147,11 @@ Spec = {
             { 'ms-jpq/coq.artifacts', branch = 'artifacts' },
         },
         opts = {
-            keymap = { pre_select = true },
+            keymap = { pre_select = false },
+            clients = {
+                -- Explicit YAML pin; coq_lsp also promotes every other LSP.
+                lsp = { always_on_top = { "yamlls" } },
+            },
             display = {
                 icons = { mode = 'short' },
                 ghost_text = { enabled = false }, -- leave inline suggestions to Copilot
@@ -149,6 +166,8 @@ Spec = {
                 local ghost = require('coq.completions.ghost')
                 ghost.show = function(ctx) ghost.clear(ctx.buf) end
             end
+            require('register_paste').setup()
+            require('coq_lsp').setup()
             require('coq').setup(opts)
             require('coq_commit').setup()
         end,
@@ -235,6 +254,12 @@ Spec = {
             -- your configuration comes here
             -- or leave it empty to use the default settings
             -- refer to the configuration section below
+            spec = {
+                { "<leader>g",  group = "git" },
+                { "<leader>gd", group = "diff" },
+                { "<leader>gl", group = "log" },
+                { "<leader>gx", group = "external", mode = { "n", "x" } },
+            },
         },
         keys = {
             {

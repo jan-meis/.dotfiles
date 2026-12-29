@@ -3,6 +3,8 @@ local scope = require("treesitter_scope")
 local selection = require("treesitter_selection")
 local bookmarks = require("file_bookmarks")
 local history = require("buffer_history")
+local registers = require("register_paste")
+local git = require("git_branch")
 
 -- General editing
 vim.keymap.set("n", "<F1>", function() local word = vim.fn.expand("<cword>"); vim.cmd("tab Man " .. word) end, { desc = "Get Man page for word under cursor" })
@@ -13,6 +15,10 @@ vim.keymap.set("c", "<C-CR>", "<CR><Cmd>nohlsearch<CR>", { silent = true, desc =
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection up" })
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection down" })
 vim.keymap.set("n", "J", "mzJ`z", { desc = "Move next line up to current line" })
+vim.keymap.set("n", "<leader>:", ":terminal<CR>", { desc = "Open the terminal buffer" })
+vim.keymap.set("n", "<leader><BS>", "<Cmd>tabclose<CR>", { desc = "Close current tab" })
+vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]])
+vim.keymap.set('t', '<C-Esc>', '<Esc>')
 
 -- Navigate native snippet placeholders without changing COQ's completion keys.
 for key, direction in pairs({ ["<C-f>"] = 1, ["<C-b>"] = -1 }) do
@@ -36,6 +42,7 @@ vim.keymap.set("n", "<C-7>", function() history.step(-1, vim.v.count1) end, { de
 vim.keymap.set("n", "<C-_>", function() history.step(-1, vim.v.count1) end, { desc = "Newer recent buffer" })
 
 -- Clipboard / yank / paste
+vim.keymap.set("i", "<C-r>", registers.keys, { expr = true, silent = true, desc = "Paste from register (with previews)" })
 vim.keymap.set("x", "p", "P", { desc = "Replace selection, preserving paste register" })
 --vim.keymap.set("x", "P", "p", { desc = "Replace selection, yanking replaced text" })
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to clipboard" })
@@ -158,14 +165,24 @@ for number = 0, 9 do
   vim.keymap.set("n", "m" .. number, function() bookmarks.jump(number) end, { desc = "Jump to bookmark " .. number })
 end
 
--- Git / Fugitive
-vim.keymap.set("n", "<leader>gd", function() helpers.fork_diff({ "*generated*", "*test*" }) end, { desc = "Git diff against fork point (excludes generated + test)" })
-vim.keymap.set("n", "<leader>gD", function() helpers.fork_diff({ "*generated*" }) end, { desc = "Git diff against fork point (excludes generated only)" })
+-- Git / Fugitive / Diffview
+vim.keymap.set("n", "<leader>gdd", function() helpers.fork_diff({ "*generated*", "*test*" }) end, { desc = "Git diff against fork point (excludes generated + test)" })
+vim.keymap.set("n", "<leader>gdt", function() helpers.fork_diff({ "*generated*" }) end, { desc = "Git diff against fork point (includes tests, excludes generated)" })
+vim.keymap.set("n", "<leader>gda", function() helpers.fork_diff({}) end, { desc = "Git diff against fork point (all files)" })
+vim.keymap.set("n", "<leader>gds", helpers.fork_files, { desc = "Git diff summary: files changed since fork point" })
+vim.keymap.set("n", "<leader>gdf", helpers.fork_diff_file, { desc = "Git diff current file against fork point in new tab" })
+vim.keymap.set("n", "<leader>gdi", ":tab Gvdiffsplit<CR>", { desc = "Git diff current file against index (unstaged changes) in new tab" })
+vim.keymap.set("n", "<leader>gdr", git.review, { desc = "Git diff: review committed branch changes against contextual fork point" })
+vim.keymap.set("n", "<leader>gdu", ":DiffviewOpen<CR>", { desc = "Git diff: review uncommitted changes (staged + unstaged)" })
+vim.keymap.set("n", "<leader>gll", ":tab Git log -n 100 --name-status<CR>", { desc = "Git log: recent commits with changed files" })
+vim.keymap.set("n", "<leader>glb", ":tab Git log --name-status origin/HEAD..HEAD<CR>", { desc = "Git log: branch commits since fork point with changed files" })
+vim.keymap.set("n", "<leader>glf", ":tab Git log --name-status --follow -- %<CR>", { desc = "Git log: history of current file" })
+vim.keymap.set("n", "<leader>glr", ":DiffviewFileHistory --range=origin/HEAD..HEAD<CR>", { desc = "Git log: review branch commit by commit" })
 vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("fugitive_keymaps", { clear = true }),
   pattern = "FugitivePager",
   callback = function(args)
-    vim.keymap.set("n", "<leader>go", helpers.diff_open_split, {
+    vim.keymap.set("n", "<leader>gdo", helpers.diff_open_split, {
       buffer = args.buf, silent = true,
       desc = "Open file under cursor as Gvdiffsplit vs the diff's base in a new tab",
     })
@@ -180,11 +197,9 @@ vim.api.nvim_create_autocmd("User", {
     })
   end,
 })
-vim.keymap.set("n", "<leader>gv", ":tab Gvdiffsplit<CR>", { desc = "Git open three-way split in new tab" })
-vim.keymap.set("n", "<leader>gh", ":tab Gvdiffsplit origin/HEAD<CR>", { desc = "Git open three-way split against origin/HEAD in new tab" })
-vim.keymap.set("n", "<leader>gx", ":GitBlameOpenCommitURL<CR>", { desc = "Git open commit URL" })
+vim.keymap.set("n", "<leader>gxc", ":GitBlameOpenCommitURL<CR>", { desc = "Git external: open blamed commit URL" })
 vim.keymap.set("n", "<leader>gb", ":GitBlameToggle<CR>", { desc = "Git blame toggle" })
-vim.keymap.set({ "n", "x" }, "<leader>gl", helpers.open_github_link, { desc = "Open GitHub link for current line(s)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxt", helpers.open_github_link, { desc = "Git external: open GitHub link for current line(s)" })
 --vim.keymap.set("n", "<leader>gs", ":! git add . && git commit --amend --no-edit --allow-empty && git push $BUILDMACHINE -f<CR>", { desc = "Git sync ammended commit with build machine" })
 --vim.keymap.set("n", "<leader>gm", function() RunAsyncCommand("git add . && git commit --amend --no-edit --allow-empty && git push $BUILDMACHINE -f && tmux send-keys -t 1 ENTER \"cdsrc && git switch $(git rev-parse --abbrev-ref HEAD) && cdgen && $(cat ~/build)\" ENTER") end, { desc = "Git sync and make on build machine" })
 --vim.keymap.set("n", "<leader>gm", function() vim.system({ "sh", "-c", "tmux send-keys -t 1 \"cdsrc && git switch $(git rev-parse --abbrev-ref HEAD) && cdgen && $(cat ~/build)\" ENTER" } ) end, { desc = "git sync and make on buildmachine " })
@@ -225,8 +240,6 @@ vim.keymap.set("n", "<leader>rs", function()
   local path = vim.api.nvim_buf_get_name(0)
   helpers.run_async_command("rsync -vP " .. path .. " $USER@$BUILDMACHINE:" .. path)
 end, { desc = "rsync to build machine" })
-vim.keymap.set("n", "<leader>eb", ":tabnew ~/build<CR>", { desc = "edit build command" })
-vim.keymap.set("n", "<leader>ec", ":tabnew ~/copy<CR>", { desc = "edit copy command" })
 vim.keymap.set("n", "<leader>`r", ":e ~/.config/nvim/lua/remap.lua<CR>")
 vim.keymap.set("n", "<leader>`a", ":e ~/.config/nvim/lua/after.lua<CR>")
 vim.keymap.set("n", "<leader>`i", ":e ~/.config/nvim/init.lua<CR>")

@@ -1,0 +1,27 @@
+#!/bin/bash
+set -o pipefail
+
+args=("$@")
+is_log=false
+patched=false
+
+for arg in "${args[@]}"; do
+    [[ "$arg" == log ]] && is_log=true
+done
+
+if "$is_log"; then
+    for i in "${!args[@]}"; do
+        if [[ "${args[$i]}" == '--pretty=format:%b' ]]; then
+            args[$i]='--pretty=format:%B'
+            patched=true
+        fi
+    done
+fi
+
+if "$patched"; then
+    # Git Messenger already displays the first title line from git blame.
+    # Keep the remaining title lines as well as the body.
+    git "${args[@]}" | sed '1d'
+else
+    exec git "${args[@]}"
+fi

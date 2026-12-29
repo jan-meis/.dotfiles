@@ -1,4 +1,5 @@
 eval "$(/opt/homebrew/bin/brew shellenv)"
+eval "$(starship init zsh)"
 bindkey -e
 [[ -f ~/.zsh_aliases ]] && source ~/.zsh_aliases
 # Writable completion cache so gardenctl doesn't try to write into root-owned fpath dirs.
@@ -23,7 +24,7 @@ _gardenctl_rc=~/.gardenctl_rc.zsh
 if [[ ! -f $_gardenctl_rc ]]; then gardenctl rc zsh >| $_gardenctl_rc; fi
 source $_gardenctl_rc
 
-PS1='%F{yellow}%~ %(?.%F{green}.%F{red})%#%f '
+# PS1='%F{yellow}%~ %(?.%F{green}.%F{red})%#%f '
 HISTFILE=~/.zsh_history
 HISTSIZE=999999999
 SAVEHIST=$HISTSIZE
@@ -56,3 +57,11 @@ export TMUX_DEFAULT_TERMINAL="tmux-256color"
 
 # Machine-local secrets (not in dotfiles/git). Add LITELLM_API_KEY etc. here.
 [[ -f ~/.zshenv ]] && source ~/.zshenv
+
+# Ghostty does not automatically initialize shell integration inside tmux.
+# Its OSC 133 markers let tmux select the previous command's output.
+if [[ -n $TMUX ]]; then
+  _ghostty_integration="${GHOSTTY_RESOURCES_DIR:-/Applications/Ghostty.app/Contents/Resources/ghostty}/shell-integration/zsh/ghostty-integration"
+  [[ -r $_ghostty_integration ]] && source "$_ghostty_integration"
+  unset _ghostty_integration
+fi

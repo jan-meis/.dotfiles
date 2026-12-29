@@ -4,16 +4,32 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Command+Caps Lock: Escape; Caps Lock: F13",
+                        "description": "Physical Escape: F13 (tmux prefix) in Ghostty",
+                        "manipulators": [
+                            {
+                                "from": { "key_code": "escape" },
+                                "to": [{ "key_code": "f13", "repeat": false }],
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Caps Lock: Escape; Option+Caps Lock: F13 (tmux prefix)",
                         "manipulators": [
                             {
                                 "from": {
                                     "key_code": "caps_lock",
                                     "modifiers": {
-                                        "mandatory": ["command"]
+                                        "mandatory": ["option"]
                                     }
                                 },
-                                "to": [{ "key_code": "escape" }],
+                                "to": [{ "key_code": "f13", "repeat": false }],
                                 "type": "basic"
                             },
                             {
@@ -23,20 +39,19 @@
                                         "optional": ["any"]
                                     }
                                 },
-                                "to": [{ "key_code": "f13" }],
+                                "to": [{ "key_code": "escape" }],
                                 "type": "basic"
                             }
                         ]
                     },
                     {
-                        "description": "Option+1-6: Launch apps",
+                        "description": "Command (Windows key)+1-7: Launch apps",
                         "manipulators": [
                             {
                                 "from": {
                                     "key_code": "1",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a Ghostty" }],
@@ -46,8 +61,7 @@
                                 "from": {
                                     "key_code": "2",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a 'Google Chrome'" }],
@@ -57,8 +71,7 @@
                                 "from": {
                                     "key_code": "3",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a Notes" }],
@@ -68,8 +81,7 @@
                                 "from": {
                                     "key_code": "4",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a GoLand" }],
@@ -79,8 +91,7 @@
                                 "from": {
                                     "key_code": "5",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a Slack" }],
@@ -90,8 +101,7 @@
                                 "from": {
                                     "key_code": "6",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a 'Microsoft Outlook'" }],
@@ -101,8 +111,7 @@
                                 "from": {
                                     "key_code": "7",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "mandatory": ["command"]
                                     }
                                 },
                                 "to": [{ "shell_command": "open -a 'Microsoft Teams'" }],
@@ -115,9 +124,7 @@
             "devices": [
                 {
                     "identifiers": {
-                        "is_keyboard": true,
-                        "product_id": 35,
-                        "vendor_id": 1130
+                        "is_keyboard": true
                     },
                     "simple_modifications": [
                         {
@@ -127,8 +134,24 @@
                         {
                             "from": { "key_code": "left_option" },
                             "to": [{ "key_code": "left_command" }]
+                        },
+                        {
+                            "from": { "key_code": "right_command" },
+                            "to": [{ "key_code": "right_option" }]
+                        },
+                        {
+                            "from": { "key_code": "right_option" },
+                            "to": [{ "key_code": "right_command" }]
                         }
                     ]
+                },
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 35,
+                        "vendor_id": 1130
+                    },
+                    "simple_modifications": []
                 },
                 {
                     "identifiers": {
@@ -136,16 +159,7 @@
                         "product_id": 49304,
                         "vendor_id": 1130
                     },
-                    "simple_modifications": [
-                        {
-                            "from": { "key_code": "left_command" },
-                            "to": [{ "key_code": "left_option" }]
-                        },
-                        {
-                            "from": { "key_code": "left_option" },
-                            "to": [{ "key_code": "left_command" }]
-                        }
-                    ]
+                    "simple_modifications": []
                 }
             ],
             "name": "Default profile",

@@ -67,7 +67,7 @@ alias gkremote='export KUBECONFIG=./dev-setup/kubeconfigs/remote/kubeconfig'
 alias gkruntime='export KUBECONFIG=./dev-setup/kubeconfigs/runtime/kubeconfig'
 alias gkvirtualgarden='export KUBECONFIG=./dev-setup/kubeconfigs/virtual-garden/kubeconfig'
 alias gkadminkubeconf='export KUBECONFIG=./admin-kubeconf.yaml'
-alias gkadminkubeconf='export KUBECONFIG=./admin-kubeconf.yaml'
+alias gkselfhostedshoot='export KUBECONFIG=./dev-setup/kubeconfigs/self-hosted-shoot/kubeconfig'
 
 alias setupremotegarden='\
 mkdir -p ./dev && \
