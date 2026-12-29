@@ -1,3 +1,0 @@
-# Terminfo file for tmux with 256-color support
-tmux-256color|tmux with 256 colors,
-    use=xterm-256color,
