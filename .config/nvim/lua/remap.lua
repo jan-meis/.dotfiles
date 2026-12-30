@@ -84,12 +84,12 @@ vim.keymap.set("n", "<leader>w", helpers.toggle_location, { desc = "Toggle locat
 
 -- File explorer (nvim-tree's lazy-loading keymap remains in init.lua)
 vim.keymap.set("n", "<space>fe", function()
-  require("telescope").extensions.file_browser.file_browser()
+  require("telescope").extensions.file_browser.file_browser({ no_ignore = NoIgnore })
 end, { desc = "Open file browser" })
 vim.keymap.set("n", "<space>fE", function()
   local directory = vim.fn.expand("%:p:h")
   if directory == "" then directory = vim.loop.cwd() end
-  require("telescope").extensions.file_browser.file_browser({ path = directory, cwd = directory })
+  require("telescope").extensions.file_browser.file_browser({ path = directory, cwd = directory, no_ignore = NoIgnore })
 end, { desc = "Open file browser at current file directory" })
 
 -- Copy context / tmux
@@ -197,9 +197,15 @@ vim.api.nvim_create_autocmd("User", {
     })
   end,
 })
-vim.keymap.set("n", "<leader>gxc", ":GitBlameOpenCommitURL<CR>", { desc = "Git external: open blamed commit URL" })
+vim.keymap.set("n", "<leader>gxC", function() require("git_links").open_commit(false) end, { desc = "Git external: open blamed/popup commit URL (default remote)" })
+vim.keymap.set("n", "<leader>gxc", function() require("git_links").open_commit() end, { desc = "Git external: open blamed/popup commit URL (prefer upstream)" })
 vim.keymap.set("n", "<leader>gb", ":GitBlameToggle<CR>", { desc = "Git blame toggle" })
-vim.keymap.set({ "n", "x" }, "<leader>gxt", helpers.open_github_link, { desc = "Git external: open GitHub link for current line(s)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxT", helpers.open_github_link, { desc = "Git external: open GitHub link for current line(s) (default remote)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxt", function() helpers.open_github_link(true) end, { desc = "Git external: open GitHub link for current line(s) (prefer upstream)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxm", function() require("git_links").open_default_branch() end, { desc = "Git external: open current line(s) on default branch (prefer upstream)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxM", function() require("git_links").open_default_branch(false) end, { desc = "Git external: open current line(s) on default branch (prefer origin)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxh", function() require("git_links").open_local_default_link() end, { desc = "Git external: open current line(s) at local main/master tip (prefer upstream)" })
+vim.keymap.set({ "n", "x" }, "<leader>gxH", function() require("git_links").open_local_default_link(false) end, { desc = "Git external: open current line(s) at local main/master tip (prefer origin)" })
 --vim.keymap.set("n", "<leader>gs", ":! git add . && git commit --amend --no-edit --allow-empty && git push $BUILDMACHINE -f<CR>", { desc = "Git sync ammended commit with build machine" })
 --vim.keymap.set("n", "<leader>gm", function() RunAsyncCommand("git add . && git commit --amend --no-edit --allow-empty && git push $BUILDMACHINE -f && tmux send-keys -t 1 ENTER \"cdsrc && git switch $(git rev-parse --abbrev-ref HEAD) && cdgen && $(cat ~/build)\" ENTER") end, { desc = "Git sync and make on build machine" })
 --vim.keymap.set("n", "<leader>gm", function() vim.system({ "sh", "-c", "tmux send-keys -t 1 \"cdsrc && git switch $(git rev-parse --abbrev-ref HEAD) && cdgen && $(cat ~/build)\" ENTER" } ) end, { desc = "git sync and make on buildmachine " })

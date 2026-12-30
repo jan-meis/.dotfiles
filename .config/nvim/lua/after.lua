@@ -287,7 +287,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
             -- telescope is lazy-loaded; force it (and its config/extensions) to
             -- load before using the file_browser extension.
             require('lazy').load({ plugins = { 'telescope.nvim' } })
-            require("telescope").extensions.file_browser.file_browser()
+            require("telescope").extensions.file_browser.file_browser({ no_ignore = NoIgnore })
         end
     end,
 })

@@ -708,7 +708,7 @@ local function resolve_go_module(mod, version)
   return repo_url, subdir, ref
 end
 
-local function openGithubLink()
+local function openGithubLink(prefer_upstream)
   local l1, l2 = vim.fn.line("v"), vim.fn.line(".")
   if l1 > l2 then l1, l2 = l2, l1 end
   local in_visual = vim.fn.mode():find("[vV\22]") ~= nil
@@ -742,7 +742,8 @@ local function openGithubLink()
     mod, version, file = mod_path:match("^(.-)@([^/]+)/(.*)$")
   end
   if not mod then
-    vim.cmd(("%d,%dGBrowse"):format(l1, l2))
+    local remote = prefer_upstream and require("git_links").upstream() and " @upstream" or ""
+    vim.cmd(("%d,%dGBrowse%s"):format(l1, l2, remote))
     return
   end
   -- module cache escapes uppercase letters as !<lower>

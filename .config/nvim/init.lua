@@ -107,7 +107,7 @@ Spec = {
         cmd = { "DiffviewOpen", "DiffviewFileHistory" },
         opts = {
             view = {
-                default = { layout = "diff1_inline" },
+                default = { layout = "diff1_inline", focus_diff = true },
                 file_history = { layout = "diff1_inline" },
                 inline = { fold_unchanged = true },
                 cycle_layouts = { default = { "diff1_inline", "diff2_horizontal" } },
